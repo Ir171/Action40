@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр по налогу на прибыль</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f2f5f9;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 960px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.12);
+            padding: 2rem 2rem 2.5rem;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 2rem;
+            letter-spacing: -0.02em;
+            color: #0b1a33;
+            margin-bottom: 0.3rem;
+        }
+
+        .subhead {
+            font-size: 1rem;
+            color: #5e6f8d;
+            border-left: 4px solid #a0b8d9;
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Ситуации */
+        .situation {
+            background: #f8faff;
+            border-radius: 20px;
+            padding: 1.5rem 1.8rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid #e9edf4;
+            transition: border-color 0.2s;
+        }
+
+        .situation-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #1a2b4a;
+            margin-bottom: 0.6rem;
+        }
+
+        .question {
+            font-size: 1rem;
+            color: #1f334f;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .option {
+            padding: 0.7rem 1.2rem;
+            background: white;
+            border-radius: 12px;
+            border: 1.5px solid #dce2ec;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.95rem;
+            color: #1f334f;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #edf2fa;
+            border-color: #b0c4e0;
+        }
+
+        .option.selected {
+            border-color: #2c6bff;
+            background: #e6edfd;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option.disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .option .marker {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            flex-shrink: 0;
+            background: white;
+        }
+
+        .option.selected .marker {
+            border-color: #2c6bff;
+            background: #2c6bff;
+            color: white;
+        }
+
+        .option.correct .marker {
+            border-color: #28a745;
+            background: #28a745;
+            color: white;
+        }
+
+        .option.wrong .marker {
+            border-color: #dc3545;
+            background: #dc3545;
+            color: white;
+        }
+
+        .explanation {
+            margin-top: 1rem;
+            padding: 0.9rem 1.2rem;
+            background: #eef3fa;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: #1f334f;
+            display: none;
+            border-left: 4px solid #6c8bc0;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation strong {
+            color: #0b1a33;
+        }
+
+        /* Кнопки */
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2.2rem;
+            border: none;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            background: #1a2b4a;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+
+        .btn:hover {
+            background: #0f1e36;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: #6c8bc0;
+            margin-left: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: #5573a3;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Карта рисков */
+        .risk-map {
+            margin-top: 2rem;
+            padding: 1.5rem 1.8rem;
+            background: #f8faff;
+            border-radius: 20px;
+            border: 1px solid #e9edf4;
+            display: none;
+        }
+
+        .risk-map.show {
+            display: block;
+        }
+
+        .risk-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #1a2b4a;
+            margin-bottom: 1rem;
+        }
+
+        .risk-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        .risk-item {
+            padding: 0.8rem 1.2rem;
+            border-radius: 12px;
+            background: white;
+            border: 1.5px solid #dce2ec;
+            font-weight: 500;
+            color: #1f334f;
+        }
+
+        .risk-item.green {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .risk-item.red {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .risk-item .status-icon {
+            margin-right: 0.5rem;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                padding: 1.5rem 1rem;
+            }
+            .situation {
+                padding: 1.2rem 1rem;
+            }
+            .risk-grid {
+                grid-template-columns: 1fr;
+            }
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn {
+                text-align: center;
+            }
+            .btn-secondary {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧠 Тренажёр по налогу на прибыль</h1>
+    <div class="subhead">Выберите вариант ответа в каждой ситуации, затем нажмите «Проверить»</div>
+
+    <!-- Ситуация 1 -->
+    <div class="situation" data-id="0">
+        <div class="situation-title">Ситуация 1</div>
+        <div class="question">ООО «Альфа» получило дивиденды от ООО «Бета». Доля «Альфы» в уставном капитале «Беты» — 55%, ООО владеет долей непрерывно в течение 2 лет. Какую ставку налога на прибыль применить?</div>
+        <div class="options">
+            <div class="option" data-index="0">25%</div>
+            <div class="option" data-index="1">0%</div>
+            <div class="option" data-index="2">13%, так как это дивиденды</div>
+        </div>
+        <div class="explanation" id="exp-0">
+            <strong>Пояснение:</strong> 0%. Нулевая ставка действует, если российская организация получает дивиденды от другой российской организации. Условия: доля в УК не менее 50%, при этом владеют долей непрерывно в течение 365 дней.
+        </div>
+    </div>
+
+    <!-- Ситуация 2 -->
+    <div class="situation" data-id="1">
+        <div class="situation-title">Ситуация 2</div>
+        <div class="question">Подрядчик выполнил работы и подписал акт 30 марта (I квартал). Заказчик принял работы, но подписал акт только 5 апреля (II квартал). В каком квартале подрядчик должен признать доход по налогу на прибыль?</div>
+        <div class="options">
+            <div class="option" data-index="0">В I квартале, так как работы выполнили 30 марта</div>
+            <div class="option" data-index="1">Во II квартале, так как заказчик подписал акт 5 апреля</div>
+        </div>
+        <div class="explanation" id="exp-1">
+            <strong>Пояснение:</strong> В I квартале (30 марта). Доход от реализации работ (услуг) признают в момент, когда их выполнили. Если подрядчик выполнил работы и оформил акт 30 марта, доход возникает в этот день, независимо от того, когда заказчик поставил свою подпись в акте.
+        </div>
+    </div>
+
+    <!-- Ситуация 3 -->
+    <div class="situation" data-id="2">
+        <div class="situation-title">Ситуация 3</div>
+        <div class="question">Руководство компании провело деловые переговоры с контрагентом в ресторане. Расходы составили 120 000 руб. ФОТ за полугодие — 450 000 руб. Какую сумму расходов можно учесть для налога на прибыль?</div>
+        <div class="options">
+            <div class="option" data-index="0">120 000 руб.</div>
+            <div class="option" data-index="1">18 000 руб. — в пределах 4% от ФОТ</div>
+            <div class="option" data-index="2">4500 руб. — в пределах 1% от ФОТ</div>
+        </div>
+        <div class="explanation" id="exp-2">
+            <strong>Пояснение:</strong> 18 000 руб. Представительские расходы принимаются для налога на прибыль в размере, не превышающем 4% от расходов на оплату труда за отчетный период.
+        </div>
+    </div>
+
+    <!-- Ситуация 4 -->
+    <div class="situation" data-id="3">
+        <div class="situation-title">Ситуация 4</div>
+        <div class="question">Для директора приобрели автомобиль премиум-класса стоимостью 8 000 000 руб. Можно ли учесть эти расходы для налога на прибыль?</div>
+        <div class="options">
+            <div class="option" data-index="0">Да, директору нужен автомобиль для работы</div>
+            <div class="option" data-index="1">Да, но только в пределах 1 000 000 руб.</div>
+            <div class="option" data-index="2">Нет, расходы не принимаются, покупка не связана с деятельностью компании</div>
+        </div>
+        <div class="explanation" id="exp-3">
+            <strong>Пояснение:</strong> Расходы не принимаются. Покупка премиум-автомобиля для директора не связана с деятельностью компании и не направлена на получение дохода. Это не бизнес-расход.
+        </div>
+    </div>
+
+    <!-- Кнопки управления -->
+    <div class="action-bar">
+        <button class="btn" id="checkBtn">Проверить</button>
+        <button class="btn btn-secondary" id="resetBtn" style="display: none;">Сбросить</button>
+        <button class="btn btn-success" id="riskBtn" style="display: none;">Посмотреть карту рисков</button>
+    </div>
+
+    <!-- Карта рисков -->
+    <div class="risk-map" id="riskMap">
+        <div class="risk-title">📊 Карта рисков</div>
+        <div class="risk-grid">
+            <div class="risk-item" data-topic="0">Ставки налога на прибыль</div>
+            <div class="risk-item" data-topic="1">Расчет налоговой базы</div>
+            <div class="risk-item" data-topic="2">Учет доходов</div>
+            <div class="risk-item" data-topic="3">Учет расходов</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Правильные ответы (индекс варианта) для каждой ситуации
+        const correctAnswers = [1, 0, 1, 2]; // ситуация 1 -> индекс 1, 2 -> 0, 3 -> 1, 4 -> 2
+
+        // Сбор всех ситуаций
+        const situations = document.querySelectorAll('.situation');
+        // Карта: ситуация -> массив options
+        const situationOptions = [];
+        situations.forEach((s, idx) => {
+            const opts = s.querySelectorAll('.option');
+            situationOptions[idx] = opts;
+        });
+
+        // Переменные для хранения выбранных ответов
+        let selectedAnswers = new Array(situations.length).fill(null);
+
+        // Флаг, была ли проверка
+        let isChecked = false;
+
+        // Функция для обновления внешнего вида опций (сброс выделения)
+        function resetOptions() {
+            situations.forEach((s, idx) => {
+                const opts = situationOptions[idx];
+                opts.forEach(opt => {
+                    opt.classList.remove('selected', 'correct', 'wrong', 'disabled');
+                });
+                // Скрыть пояснения
+                const exp = document.getElementById('exp-' + idx);
+                if (exp) exp.classList.remove('show');
+            });
+            // Сбросить карту рисков
+            document.getElementById('riskMap').classList.remove('show');
+            document.getElementById('riskBtn').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'none';
+            isChecked = false;
+            selectedAnswers.fill(null);
+        }
+
+        // Обработчики кликов на опции
+        situations.forEach((s, idx) => {
+            const opts = situationOptions[idx];
+            opts.forEach(opt => {
+                opt.addEventListener('click', function(e) {
+                    if (isChecked) return; // после проверки нельзя менять
+                    // Снять выделение со всех опций в этой ситуации
+                    opts.forEach(o => o.classList.remove('selected'));
+                    // Выделить текущую
+                    this.classList.add('selected');
+                    // Запомнить выбор
+                    const index = parseInt(this.dataset.index);
+                    selectedAnswers[idx] = index;
+                });
+            });
+        });
+
+        // Кнопка "Проверить"
+        document.getElementById('checkBtn').addEventListener('click', function() {
+            if (isChecked) return;
+
+            let allSelected = true;
+            for (let i = 0; i < selectedAnswers.length; i++) {
+                if (selectedAnswers[i] === null) {
+                    allSelected = false;
+                    break;
+                }
+            }
+
+            if (!allSelected) {
+                alert('Пожалуйста, выберите ответ в каждой ситуации.');
+                return;
+            }
+
+            // Проверяем и подсвечиваем
+            situations.forEach((s, idx) => {
+                const opts = situationOptions[idx];
+                const selectedIdx = selectedAnswers[idx];
+                const correctIdx = correctAnswers[idx];
+
+                opts.forEach((opt, optIndex) => {
+                    opt.classList.add('disabled');
+                    if (optIndex === selectedIdx) {
+                        if (selectedIdx === correctIdx) {
+                            opt.classList.add('correct');
+                        } else {
+                            opt.classList.add('wrong');
+                        }
+                    }
+                });
+
+                // Показать пояснение
+                const exp = document.getElementById('exp-' + idx);
+                if (exp) exp.classList.add('show');
+            });
+
+            isChecked = true;
+            document.getElementById('resetBtn').style.display = 'inline-block';
+            document.getElementById('riskBtn').style.display = 'inline-block';
+            this.style.display = 'none';
+        });
+
+        // Кнопка "Сбросить"
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            resetOptions();
+            document.getElementById('checkBtn').style.display = 'inline-block';
+            document.getElementById('riskBtn').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'none';
+            // Скрыть карту
+            document.getElementById('riskMap').classList.remove('show');
+            isChecked = false;
+        });
+
+        // Кнопка "Посмотреть карту рисков"
+        document.getElementById('riskBtn').addEventListener('click', function() {
+            const riskMap = document.getElementById('riskMap');
+            riskMap.classList.toggle('show');
+
+            if (riskMap.classList.contains('show')) {
+                // Обновим цвета на основе результатов
+                const riskItems = riskMap.querySelectorAll('.risk-item');
+                riskItems.forEach((item, idx) => {
+                    // idx соответствует ситуации
+                    const selected = selectedAnswers[idx];
+                    const correct = correctAnswers[idx];
+                    item.classList.remove('green', 'red');
+                    if (selected === correct) {
+                        item.classList.add('green');
+                        item.innerHTML = '✅ ' + item.textContent.trim();
+                    } else {
+                        item.classList.add('red');
+                        item.innerHTML = '❌ ' + item.textContent.trim();
+                    }
+                });
+            }
+        });
+
+        // Инициализация: сброс при загрузке
+        resetOptions();
+        document.getElementById('checkBtn').style.display = 'inline-block';
+        document.getElementById('resetBtn').style.display = 'none';
+        document.getElementById('riskBtn').style.display = 'none';
+    })();
+</script>
+</body>
+</html>
